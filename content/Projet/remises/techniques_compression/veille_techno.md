@@ -148,15 +148,28 @@ Une recherche manuelle de documentation officielle, comparé à celle effectuée
 
 Afin de posséder de meilleurs connaissances sur le sujet, il faudrait effectuer plus de recherches (on pourrait tout de même utiliser l'IA pour trouver des sources, mais il faudrait vérifier leur réputation) pour avoir des connaissances plus approfondies. Par exemple, les vidéos youtube données plus bas vont un peu plus profondément dans la théorie de certaines techniques et donnent plusieurs exemples qui sont mieux que la réponse du modèle.
 
-### Source pivot : [Data Compression Explained (Matt Mahoney)](https://mattmahoney.net/dc/dce.html)
+### Source pivot : [Data Compression Explained | Matt Mahoney](https://mattmahoney.net/dc/dce.html)
 
-Cette source fournie pas Gemini reprend la synthèse de l'IA en grande partie, mais pas tout, car sa dernière mise à jour était en avril 2013. Elle ne contient donc pas les éléments plus récents comme certains nouveaux algorithmes.
+Cette source fournie pas Gemini reprend la synthèse de l'IA en grande partie, mais pas entièrement, car sa dernière mise à jour était en avril 2013. Elle ne contient donc pas les éléments plus récents comme certains nouveaux algorithmes.
 
 <hr>
 
 ## 4. Sources retenues pour les notes de cours
 
-TODO
+### [La compression de fichier, c'est simple, en fait | overfl0w](https://youtu.be/Z4sYZrKuL_E)
+Vulgarisation claire des grands principes de compression de fichiers (redondance, codage, sans perte vs avec perte) pour poser des bases rapides et concrètes.
+
+### [Jusqu’où je peux compresser cette image ? (ft. le PDG de VLC et Théorus) | madroz](https://youtu.be/9uqG8qsrdQo)
+Approche visuelle et pratique sur la compression d'image et les codecs (DCT, VMAF, brevets, temps d'encodage, compatibilité) à travers des tests concrets et des échanges avec des experts.
+
+### [Playlist : Compression is Intelligence | 3Blue1Brown](https://youtube.com/playlist?list=PLQjjvQ4fxJo8)
+Série très visuelle sur la théorie de l'information de Shannon, l'entropie, les codes préfixes et le lien entre compression, prédiction et apprentissage automatique.
+
+### [An In-Depth Exploration of Data Compression Algorithms | Medium](https://medium.com/@rajat01221/an-in-depth-exploration-of-data-compression-algorithms-c409ec43f1e5)
+Vue d'ensemble structurée des principaux algorithmes de compression pour comparer leurs approches et leurs cas d'usage.
+
+### [Data Compression Explained (Matt Mahoney)](https://mattmahoney.net/dc/dce.html)
+Référence technique détaillée sur les algorithmes de compression, la modélisation prédictive et le lien entre compression et intelligence.
 
 <hr>
 
@@ -164,7 +177,7 @@ TODO
 
 **Lien :** <strong>https://itnext.io/understanding-compression-methods-df970a9133c9</strong>
 
-Cet article sur ITNEXT explique les grands principes et méthodes de compression de données avec des illustrations permettant de mieux suivre. C'est un court de article d'environ six minutes de lecture qui explique en grandes lignes certaines techniques de compression de données utilisées aujourd'hui. 
+Cet article sur ITNEXT explique les grands principes et méthodes de compression de données avec des illustrations permettant de mieux suivre. C'est un court article d'environ six minutes de lecture qui explique en grandes lignes certaines techniques de compression de données utilisées aujourd'hui. 
 
 Importance pour mon projet :
 Cet article est pertinent pour mon projet, car il montre que les techniques de compression sont toujours un sujet de discussion (article publié août 2024) 
