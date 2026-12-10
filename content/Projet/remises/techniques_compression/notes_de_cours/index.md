@@ -75,6 +75,7 @@ Les transformations préalables préparent les données sans encore les rétréc
 ## 3. Techniques lossy (avec perte) (moins en détails)
 
 ### 3.1. Définition
+Méthode de codage qui réduit la taille d'un fichier plus qu'une technique lossless en sacrifiant certaines informations jugées peu perceptibles ou secondaires. produisant une approximation du fichier original après décompression. Cette méthode n'est pas utilisée pour du texte, mais plutôt pour des images, vidéos ou de l'audio, où nous pouvons nous permettre de perdre certaines données invisibles ou presque à l'oeil humain.
 
 ### 3.2. Les 3 étapes de la compression avec perte
 
