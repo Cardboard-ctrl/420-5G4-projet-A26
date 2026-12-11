@@ -48,7 +48,7 @@ Les méthodes par dictionnaire évitent quant à elles de réecrire des mots ou 
 
 ### 2.4. Codage entropique (Huffman, codage arithmétique, ANS/FSE)
 
-Le codage entropique s'attaque directement à la fréquence des symboles individuels. Le codage de Huffman construit des codes binaires de longueur variable garantis « sans préfixe » (aucun code ne constitue le début d'un autre code, _prefix free_), ce qui évite toute ambiguité à la lecture. Sa limite tient au fait qu'il utilise au minimum 1 bit entier par symbole. Pour dépasser cette contrainte, le codage arithmétique (ou sa variante sur entiers, le _range coding_) représente tout le message par un sous-intervalle numérique entre 0 et 1, atteignant des fractions de bit par symbole proches de la limite théorique. Freiné historiquement par des brevets et une vitesse d'exécution moindre (environ 5x plus lent que Huffman sur des données génériques selon un billet de retour d'implémentation), le codage arithmétique laisse aujourd'hui souvent place aux systèmes numériques asymétriques (ANS, et sa variante FSE), conçus par Jarek Duda pour réunir l'efficacité de compression du codage arithmétique et la vitesse de Huffman.
+Le codage entropique s'attaque directement à la fréquence des symboles individuels. Le codage de Huffman construit des codes binaires de longueur variable garantis « sans préfixe » (aucun code ne constitue le début d'un autre code, _prefix free_), ce qui évite toute ambiguité à la lecture. Sa limite tient au fait qu'il utilise au minimum 1 bit entier par symbole. Pour dépasser cette contrainte, le codage arithmétique (ou sa variante sur entiers, le _range coding_) représente tout le message par un sous-intervalle numérique entre 0 et 1, atteignant des fractions de bit par symbole proches de la limite théorique. Freiné historiquement par des brevets et une vitesse d'exécution moindre (environ plus de 4x plus lent que Huffman sur des données génériques selon Fabian Giesen), le codage arithmétique laisse aujourd'hui souvent place aux systèmes numériques asymétriques (ANS, et sa variante FSE), conçus par Jarek Duda pour réunir l'efficacité de compression du codage arithmétique et la vitesse de Huffman.
 
 ![exemple de l'arbre de Huffman](huffman_encoding.png)
 
@@ -72,18 +72,33 @@ Les transformations préalables préparent les données sans encore les rétréc
 
 <hr>
  
-## 3. Techniques lossy (avec perte) (moins en détails)
+## 3. Techniques lossy (avec perte)
 
 ### 3.1. Définition
-Méthode de codage qui réduit la taille d'un fichier plus qu'une technique lossless en sacrifiant certaines informations jugées peu perceptibles ou secondaires. produisant une approximation du fichier original après décompression. Cette méthode n'est pas utilisée pour du texte, mais plutôt pour des images, vidéos ou de l'audio, où nous pouvons nous permettre de perdre certaines données invisibles ou presque à l'oeil humain.
+Méthode de codage qui réduit la taille d'un fichier plus qu'une technique lossless en sacrifiant certaines informations jugées peu perceptibles ou secondaires. produisant une approximation du fichier original après décompression.
 
 ### 3.2. Les 3 étapes de la compression avec perte
+Cette méthode n'est pas utilisée pour du texte, mais plutôt pour des images, vidéos ou de l'audio, où nous pouvons nous permettre de perdre certaines données invisibles ou presque à l'oeil humain. Pour ce faire, il faut passer par quelques étapes supplémentaires par rapport à la compression lossless :
 
-**1. Transformation mathématique**
+1. **Transformation mathématique**
 
-**2. Quantification**
+D'abord, une transformation mathématique (comme la DCT en image ou la MDCT en audio) convertit les valeurs brutes en fréquences : d'un côté les grandes tendances lentes (aplats de couleur, sons graves stables), de l'autre les détails fins et rapides (bruit, contours net, harmoniques aigues).
 
-**3. Compression lossless**
+![exemple de DCT](DCT_exemple.png)
+
+>[!tip]- Exemple avec matrice du DCT
+![exemple d'un output de DCT](DCT_exemple2.png)
+
+2. **Quantification**
+
+Ensuite, on divise l'amplitude des hautes fréquences par de grands nombres et on arrondit à l'entier le plus proche, ce qui transforme beaucoup de détails mineux en zéros.
+
+>[!info]- Vidéo qui explique la quantification visuellement (partie JPEG)
+><iframe width="850" height="500" src="https://www.youtube.com/embed/9uqG8qsrdQo?start=435" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+
+3. **Compression lossless**
+
+Enfin, cette suite remplie de zéros est compactée proprement par un aglorithme sans perte (RLE et Huffman).
 
 <hr>
 
@@ -106,3 +121,4 @@ Méthode de codage qui réduit la taille d'un fichier plus qu'une technique loss
 - [Playlist : Compression is Intelligence | 3Blue1Brown](https://youtube.com/playlist?list=PLQjjvQ4fxJo8)
 - [An In-Depth Exploration of Data Compression Algorithms | Medium](https://medium.com/@rajat01221/an-in-depth-exploration-of-data-compression-algorithms-c409ec43f1e5)
 - [Data Compression Explained | Matt Mahoney](https://mattmahoney.net/dc/dce.html)
+- [The ryg blog](https://fgiesen.wordpress.com/2014/02/02/rans-notes/)
