@@ -6,7 +6,7 @@ weight = 1
 +++
 
 > [!info] 
-> Description du projet et de l'equipe.
+> Projet sur la compression fair par William L. R.
 
 ## Les différentes techniques de compression et leurs usages
 
