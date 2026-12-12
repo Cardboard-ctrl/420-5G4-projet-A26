@@ -7,18 +7,16 @@ weight = 2
 
 ## 1. Introduction
 
-La compression de données consiste à réduire le nombre de bits nécessaires pour stocker ou transmettre une information en éliminant ses redondances. Elle se divise en deux grandes familles aux objectifs opposés:
+La compression de données consiste à réduire le nombre de bits nécessaires pour stocker ou transmettre une information en éliminant ses redondances (ex: utiliser ZIP pour compresser des fichiers à remettre pour un cours). Elle se divise en deux grandes familles aux objectifs opposés:
 
 1. La compression sans perte (lossless)
 2. La compression avec perte (lossy)
 
-La compression sans perte permet de retrouver le fichier d'origine au bit près, alors que la compression avec perte supprime définitivement certains détails peu perceptibles par l'oeil ou l'oreille humaine afin de réduire fortement la taille des fichiers.
+La compression sans perte permet de retrouver le fichier d'origine exactement comme il était, alors que la compression avec perte supprime définitivement certains détails peu perceptibles par l'oeil ou l'oreille humaine afin de réduire fortement la taille des fichiers.
 
 Le choix d'un algorithme dépend directement de l'usage visé. On utilise obligatoirement la compression sans perte pour le texte, les archives, les distributions logicielles, les graphiques exigeant une fidélité exacte ou les flux Web de documents (Zip, Gzip, Zstandard, Brotli, PNG, FLAC), car la moindre altération rendrait un fichier inutilisable ou dénaturerait l'original. À l'inverse, la compression avec perte domine la photo (JPEG, WebP, AVIF), la musique en invisible ou inaudible pour économiser beaucoup d'espace et de bande passante.
 
 ![comparaison entre la compression lossless / lossy](comparaison_lossless_lossy.png)
-
-Pour comprendre comment créer votre propre algorithme de compression simple, quatre notions fondamentales suffisent. Il faut saisir le lien entre redondance et limite théorique de compression (il est impossible de compresser du hasard pur), savoir manipuler les données bit par bit plutôt qu'octet par octet, maîtriser quelques structures de données classiques (tables de fréquences, arbres binaires, files de priorité ou fenêtres glissantes) et savoir concevoir un petit en-tête accompagné d'un marqueur de fin de fichier.
 
 <hr>
 
@@ -53,7 +51,7 @@ Le codage entropique s'attaque directement à la fréquence des symboles individ
 ![exemple de l'arbre de Huffman](huffman_encoding.png)
 
 
-#### Pour une visualisation de de l'entropie H, regardez cette vidéo
+#### Pour une visualisation de l'entropie H, regardez cette vidéo
 >[!info]- How to invent entropy | 3Blue1Brown
 > <iframe width="850" height="500" src="https://www.youtube-nocookie.com/embed/l6DKRf-fAAM" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 
@@ -114,6 +112,8 @@ Pour répondre aux exigences modernes du Web et des serveurs, deux successeurs s
 
 ### 4.2. Images
 
+![comparaison entre JPEG et PNG](jpeg_vs_png.png)
+
 Le format **PNG** (sans perte) convient aux captures d'écran, aux diagrammes, au texte ou aux logos nécessitant des contours nets et une transparence alpha. Avant d'appliquer DEFLATE, PNG applique des filtres prédictifs sur les pixels voisins pour accroître les régularités compressibles. Pour des icônes ou des schémas géométriques. le format texte SVG reste souvent préférable, car il décrit des commandes de dessin redimensionnables sans perte de qualité plutôt qu'une grille de pixels.
 
 Le format **JPEG** (avec perte) est conçu pour les photographies aux dégradés continus. Il convertit d'abord les couleurs RGB en luminance (Y, luminosité) et chrominance (Cb et Cr, couleur), puis réduit généralement de moitié la résolution horizontale et verticale de la couleur, économisant jusqu'à 50% des données brutes car l'oeil humain est bien moins sensible aux fins détails de couleur qu'aux variations de luminosité. L'image est ensuite découpée en blocs de 8x8 pixels soumis à la DCT et à la quantification. Contrairement à une idée reçue, même réglé à « 100% », un JPEG standard reste une compression avec perte. À qualité trop basse, des carrés de 8x8 pixels (blocking) et des bandes dans les dégradés deviennent visibles.
@@ -126,17 +126,114 @@ Une minute d'audio en qualité CD stéréo non compressée (44,1 kHz, 16 bits, 2
 
 Pour le streaming, MP3, AAC et Opus utilisent des modèles psychoacoustiques : ils retirent les sons sous le seuil d'audition, les fréquences faibles masquées par un son fort voisin (masquage fréquentiel) et les micro-détails cachés juste avant ou après une percussion ou attaque sonore (masquage temporel). Bien que MP3 reste lisible sur presque tous les appareils anciens (environ 1 Mo/min à 128 kbit/s), il est dépassé par AAC (défaut d'Apple Music et de Youtube) et surtout par Opus (standardisé en 2012, utilisé par Youtube Music et WebRTC), qui combine deux modes optimisés respectivement pour la musique et la parole. Selon les contenus musicaux et les comparatifs d'écoute, la transparence perceptive est généralement atteinte autour de 128 à 200 kbit/s en Opus, contre environ 220 à 256 kbit/s en AAC et 250 à 320 kbit/s en MP3.
 
+![représentation visuelle de la compression audio](compression_audio.png)
+
 ### 4.4. Vidéo
 
 La vidéo ajoute à la compression spatiale (pour une image) une compression temporelle entre images successives grâce à la prédiction de mouvement. Un flux vidéo alterne des I-frames (images clés complètes, indispensables pour démarrer la lecture ou naviguer dans la barre temporelle), des P-frames (qui ne décrivent que les différences par rapport à une image précédente) et des B-frames (qui s'appuient à la fois sur des images passées et futures pour maximiser le gain de place).
+
+![représentation visuelle de la compression vidéo](compression_video.png)
 
 Bien que H.264 (AVC) reste le codec le plus universellement compatible. les codecs plus récents comme H.265 (HEVC) et AV1 (libre de redevances) abaissent nettement le débit requis, surtout en haute définition et en 4K.
 
 <hr>
 
-## 5. Connaissances nécessaires pour la création d'un simple algorithme RLE
+## 5. Connaissances nécessaires pour la création d'un algorithme RLE
 
-### 5.1 
+Pour créer un encodeur et un décodeur RLE (Run-Length Encoding) simple et fonctionnel, les arbres de Huffman, les dictionnaires et etc. ne sont pas nécessaires. Il suffit de connaître les 4 notions suivantes :
+
+### 5.1. Limites théoriques et cas d'usage du RLE
+
+- **Redondances et efficacité** : Le RLE réduit la taille d'un fichier uniquement lorsque des symboles identiques se répètent de façon consécutives (par exemple "AAAAABBB" -> "5A3B").
+
+```cpp
+// "AAAAABBB" (8 octets) -> 5,'A', 3,'B' (4 octets)
+std::vector<uint8_t> repetitif = {5, 'A', 3, 'B'};
+```
+
+- **Limite fondamentale** : Aucun algorithme sans perte ne peut compresser tout les fichiers. Avec un RLE simple, une chaîne sans répétitions (comme "ABCDEF") peut doubler de taille si chaque caractère est encodé avec un compteur ("1A1B1C1D1E1F").
+
+```cpp
+// "ABCDEF" (6 octets) -> 1,'A', 1,'B', 1,'C', 1,'D', 1,'E', 1,'F' (12 octets)
+std::vector<uint8_t> sans_repetition = {1, 'A', 1, 'B', 1, 'C', 1, 'D', 1, 'E', 1, 'F'};
+```
+
+- **Pas de gain en recompression** : Appliquer RLE une seconde fois sur un fichier déjà encodé en RLE n'apporte aucun gain et augment généralement la taille finale.
+
+### 5.2. Manipulation d'octets et limites de compteur
+
+- **Alignement sur l'octet** : Contrairement au codage de Huffman qui produit des codes de longueurs variables, RLE s'implémente naturellement avec des octets entiers (par exemple, un octet pour le compeut et un octet pour la valeur -> "1A").
+
+```cpp
+uint8_t compteur = 1; // 8 bits (1 octet)
+uint8_t valeur   = static_cast<uint8_t>('A'); // 8 bits (1 octet)
+sortie.push_back(compteur);
+sortie.push_back(valeur);
+```
+
+- **Capacité du compteur** : Un compteur stocké sur un octet non signé (8 bits) peut représenter des valeurs de 1 à 255 (ou de 0 à 254 selon la méthode choisie). Il faut donc découper les répétitions plus longues en plusieurs segments.
+
+```cpp
+constexpr uint8_t MAX_COMPTEUR = 255;
+
+if (octet == symbole_courant && compteur < MAX_COMPTEUR) {
+    ++compteur; // Max 255
+} else {
+    sortie.push_back(compteur);
+    sortie.push_back(symbole_courant);
+    symbole_courant = octet;
+    compteur = 1;
+}
+```
+
+- **Variante avec un octet d'échappement (ou marqueur)** : Pour éviter qu'un RLE simple n'agrandisse les zones sans répétition, ou peut utiliser un octet marqueur ou un indicateur de bloc brut (suite copiée telle quelle) versus bloc répété.
+
+### 5.3. Variables d'état et logique de parcours
+
+- **État minimal en mémoire** : L'algorithme n,exige ni table de fréquences, ni files de priorité, ni fenêtre glissante. Il suffit de suivre le symbole courant, son compteur consécutif et la valeur maximale autorisée pour ce compteur.
+
+- **Parcours séquentiel** : L'encodeur lit l'entrée du début à la fin, incrémente le compteur tant que l'octet suivant est identique au symbole courant (et que la limite de compteur n'est pas atteinte), puis émet la pare (compteur, symbole) dès qu'un octet difféerent apparaît ou que la limite est atteinte.
+
+```cpp
+for (size_t i = 1; i < donnees.size(); ++i) {
+    if (donnees[i] == symbole_courant && compteur < MAX_COMPTEUR) {
+        ++compteur;
+    } else {
+        sortie.push_back(compteur);
+        sortie.push_back(symbole_courant);
+        symbole_courant = donnees[i];
+        compteur = 1;
+    }
+}
+sortie.push_back(compteur);
+sortie.push_back(symbole_courant);
+```
+
+- **Décodage symétrique** : Le décodeur lit chaque paire (compteur, symbole) et écrit "compteur" x "symbole" dans le fichier de sortie.
+
+```cpp
+for (size_t i = 0; i < compresse.size(); i += 2) {
+    uint8_t compteur = compresse[i];
+    uint8_t symbole  = compresse[i + 1];
+    sortie.insert(sortie.end(), compteur, symbole);
+}
+```
+
+### 5.4 Format du fichier et fin de flux (EOF)
+
+- **Structure du flux** : un format minimal consiste en une suite de paires (compteur, octet) (ou de triplets si un marqueur est utilisé). Un en-tête optionnel peut indiquer la taille originale des données ou la version du format.
+
+- **Gestion de la fin de fichier** : Comme le RLE fonctionne sur des octets complets, il n'y a pas de bourrage de bits résiduels à gérer en fin de flux. Le décodeur s'arrête naturellement à la fin du fichier compressé (EOF), ou dès qu'il a restitué le nombre exact d'octets attendus si la taille d'origine est enregistrée en en-tête.
+
+```cpp
+// Arrêt à la fin du flux d'octets (EOF), sans bourrage de bits
+while (i + 1 < compresse.size()) {
+    uint8_t compteur = compresse[i];
+    uint8_t symbole  = compresse[i + 1];
+    sortie.insert(sortie.end(), compteur, symbole);
+    i += 2;
+}
+```
 
 <hr>
 
