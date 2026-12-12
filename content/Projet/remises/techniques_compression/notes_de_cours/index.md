@@ -91,7 +91,7 @@ D'abord, une transformation mathématique (comme la DCT en image ou la MDCT en a
 
 2. **Quantification**
 
-Ensuite, on divise l'amplitude des hautes fréquences par de grands nombres et on arrondit à l'entier le plus proche, ce qui transforme beaucoup de détails mineux en zéros.
+Ensuite, on divise l'amplitude des hautes fréquences par de grands nombres et on arrondit à l'entier le plus proche, ce qui transforme beaucoup de détails mineurs en zéros.
 
 >[!info]- Vidéo qui explique la quantification visuellement (partie JPEG)
 ><iframe width="850" height="500" src="https://www.youtube.com/embed/9uqG8qsrdQo?start=435" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
@@ -104,13 +104,39 @@ Enfin, cette suite remplie de zéros est compactée proprement par un aglorithme
 
 ## 4. Dans quoi est-ce utilisé ?
 
+Dans la pratique, les logiciels combinent plusieurs techniques de base pour trouver le meilleur équilibre entre taille du fichier, vitesse de traitement et qualité perçue.
+
 ### 4.1. Fichiers généraux
+
+Le format le plus courant reste **DEFLATE** (normalisé en 1996 via la RFC 1951), qui associe une variante de LZ77 (avec une fenêtre maximale de 32 Ko) et un codage de Huffman. C'est le moteur interne des archives .zip, de .gz (Gzip) et des images .png.
+
+Pour répondre aux exigences modernes du Web et des serveurs, deux successeurs se sont imposés : **Brotli** (développé par Google) et **Zstandard** ou zstd (créé par Yann Collet chez Meta et normalisé en 2021 sous la RFC 8878. Brotli combine LZ77, Huffman, une modélisation contextuelle et un dictionnaire statique, ce qui le rend particulièrement efficace sur les fichiers Web statiques. Zstandard associe LZ77, Huffman et FSE (une variante d'ANS pour les longueurs et décalages), et permet en plus d'entraîner des dictionnaires personnalisés très performants sur de petits fichiers répétitifs comme des journaux système.
 
 ### 4.2. Images
 
+Le format **PNG** (sans perte) convient aux captures d'écran, aux diagrammes, au texte ou aux logos nécessitant des contours nets et une transparence alpha. Avant d'appliquer DEFLATE, PNG applique des filtres prédictifs sur les pixels voisins pour accroître les régularités compressibles. Pour des icônes ou des schémas géométriques. le format texte SVG reste souvent préférable, car il décrit des commandes de dessin redimensionnables sans perte de qualité plutôt qu'une grille de pixels.
+
+Le format **JPEG** (avec perte) est conçu pour les photographies aux dégradés continus. Il convertit d'abord les couleurs RGB en luminance (Y, luminosité) et chrominance (Cb et Cr, couleur), puis réduit généralement de moitié la résolution horizontale et verticale de la couleur, économisant jusqu'à 50% des données brutes car l'oeil humain est bien moins sensible aux fins détails de couleur qu'aux variations de luminosité. L'image est ensuite découpée en blocs de 8x8 pixels soumis à la DCT et à la quantification. Contrairement à une idée reçue, même réglé à « 100% », un JPEG standard reste une compression avec perte. À qualité trop basse, des carrés de 8x8 pixels (blocking) et des bandes dans les dégradés deviennent visibles.
+
+Les format modernes **WebP** et **AVIF** gèrent à la fois la compression avec et sans perte, la transparence et l'animation. D'après la documentation MDN citant un comparatif indépendant (CTRL Blog) sur un même ensemble de JPEG, AVIF réduit médianement la taille d'environ 50% contre environ 30% pour WebP à qualité visuelle comparable. En contrepartie. AVIF ne prend pas en charge l'affichage progressif et demande souvent un format de repli via la balise HTML \<picture> pour assurer la compatibilité avec tous les navigateurs.
+
 ### 4.3. Audio
 
+Une minute d'audio en qualité CD stéréo non compressée (44,1 kHz, 16 bits, 2 canaux) représente un débit de 1 411 kbit/s, soit environ 10 Mo par minute (et envrion 16 Mo/min en studio 24 bits à 44.1 kHz). Pour archiver sans dégradation, FLAC (ou ALAC chez Apple) réduit la taille d'environ 50% par rapport au WAV tout en restituant un signal strictement identique bit pour bit.
+
+Pour le streaming, MP3, AAC et Opus utilisent des modèles psychoacoustiques : ils retirent les sons sous le seuil d'audition, les fréquences faibles masquées par un son fort voisin (masquage fréquentiel) et les micro-détails cachés juste avant ou après une percussion ou attaque sonore (masquage temporel). Bien que MP3 reste lisible sur presque tous les appareils anciens (environ 1 Mo/min à 128 kbit/s), il est dépassé par AAC (défaut d'Apple Music et de Youtube) et surtout par Opus (standardisé en 2012, utilisé par Youtube Music et WebRTC), qui combine deux modes optimisés respectivement pour la musique et la parole. Selon les contenus musicaux et les comparatifs d'écoute, la transparence perceptive est généralement atteinte autour de 128 à 200 kbit/s en Opus, contre environ 220 à 256 kbit/s en AAC et 250 à 320 kbit/s en MP3.
+
 ### 4.4. Vidéo
+
+La vidéo ajoute à la compression spatiale (pour une image) une compression temporelle entre images successives grâce à la prédiction de mouvement. Un flux vidéo alterne des I-frames (images clés complètes, indispensables pour démarrer la lecture ou naviguer dans la barre temporelle), des P-frames (qui ne décrivent que les différences par rapport à une image précédente) et des B-frames (qui s'appuient à la fois sur des images passées et futures pour maximiser le gain de place).
+
+Bien que H.264 (AVC) reste le codec le plus universellement compatible. les codecs plus récents comme H.265 (HEVC) et AV1 (libre de redevances) abaissent nettement le débit requis, surtout en haute définition et en 4K.
+
+<hr>
+
+## 5. Connaissances nécessaires pour la création d'un simple algorithme RLE
+
+### 5.1 
 
 <hr>
 
@@ -122,3 +148,7 @@ Enfin, cette suite remplie de zéros est compactée proprement par un aglorithme
 - [An In-Depth Exploration of Data Compression Algorithms | Medium](https://medium.com/@rajat01221/an-in-depth-exploration-of-data-compression-algorithms-c409ec43f1e5)
 - [Data Compression Explained | Matt Mahoney](https://mattmahoney.net/dc/dce.html)
 - [The ryg blog](https://fgiesen.wordpress.com/2014/02/02/rans-notes/)
+- [The Difference Between LZ77 and LZ78](https://hooninedev.com/en/240701)
+- [zstd](https://en.wikipedia.org/wiki/Zstd)
+- [Guide des types et formats de fichiers d'images](https://developer.mozilla.org/fr/docs/Web/Media/Guides/Formats/Image_types)
+- [Understanding Audio Codecs: MP3 vs FLAC vs AAC](https://www.convertfiles.com/blog/audio-codecs-mp3-vs-flac-vs-aac)
