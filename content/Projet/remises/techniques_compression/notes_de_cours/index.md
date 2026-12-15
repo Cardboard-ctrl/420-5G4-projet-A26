@@ -42,7 +42,7 @@ Les méthodes par dictionnaire évitent quant à elles de réecrire des mots ou 
 
 **Quelques sites avec des simulations visuelles du LZ77:**
 - https://www.mysimulator.uk/algorithms/2d-lz77-compression/
-- https://jannikw.github.io/lempel-ziz/#/steps
+- https://jannikw.github.io/lempel-ziv/#/steps
 
 ### 2.4. Codage entropique (Huffman, codage arithmétique, ANS/FSE)
 
