@@ -126,7 +126,7 @@ Une minute d'audio en qualité CD stéréo non compressée (44,1 kHz, 16 bits, 2
 
 Pour le streaming, MP3, AAC et Opus utilisent des modèles psychoacoustiques : ils retirent les sons sous le seuil d'audition, les fréquences faibles masquées par un son fort voisin (masquage fréquentiel) et les micro-détails cachés juste avant ou après une percussion ou attaque sonore (masquage temporel). Bien que MP3 reste lisible sur presque tous les appareils anciens (environ 1 Mo/min à 128 kbit/s), il est dépassé par AAC (défaut d'Apple Music et de Youtube) et surtout par Opus (standardisé en 2012, utilisé par Youtube Music et WebRTC), qui combine deux modes optimisés respectivement pour la musique et la parole. Selon les contenus musicaux et les comparatifs d'écoute, la transparence perceptive est généralement atteinte autour de 128 à 200 kbit/s en Opus, contre environ 220 à 256 kbit/s en AAC et 250 à 320 kbit/s en MP3.
 
-![représentation visuelle de la compression audio](compression_audio.png)
+![exemple visuel de la compression audio](compression_audio.png)
 
 ### 4.4. Vidéo
 
